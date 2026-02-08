@@ -1,0 +1,992 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop - Quiz Master</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+      background-color: #f5f7ff;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .navbar {
+      background-color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      padding: 15px 0;
+    }
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #4361ee;
+      text-decoration: none;
+    }
+    nav {
+      display: flex;
+      gap: 25px;
+    }
+    nav a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      font-size: 1rem;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: #4361ee;
+    }
+    .shop-header {
+      text-align: center;
+      margin-top: 100px;
+      margin-bottom: 40px;
+    }
+    .shop-header h1 {
+      font-size: 2.5rem;
+      color: #1a1a2e;
+    }
+    .shop-header p {
+      color: #666;
+      max-width: 600px;
+      margin: 10px auto 0;
+    }
+    .engagement {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .engagement div {
+      background: white;
+      border-radius: 8px;
+      padding: 10px 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Category Tabs */
+    .category-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+      padding: 0 20px;
+    }
+    .category-tab {
+      background: white;
+      border: 2px solid #4361ee;
+      color: #4361ee;
+      padding: 10px 25px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+    .category-tab:hover {
+      background: #4361ee;
+      color: white;
+      transform: translateY(-2px);
+    }
+    .category-tab.active {
+      background: #4361ee;
+      color: white;
+    }
+
+    /* Spin Wheel Section */
+    .spin-wheel-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 20px;
+      margin: 30px auto;
+      border-radius: 20px;
+      max-width: 1200px;
+      text-align: center;
+      color: white;
+    }
+
+    .spin-wheel-section h2 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .spin-wheel-section > p {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      opacity: 0.95;
+    }
+
+    .spin-wheel-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 30px auto;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 25px solid transparent;
+      border-right: 25px solid transparent;
+      border-top: 45px solid #ffd700;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+      z-index: 20;
+    }
+
+    .wheel {
+      width: 400px;
+      height: 400px;
+      border: 12px solid #fff;
+      border-radius: 50%;
+      position: relative;
+      background: conic-gradient(
+        from 0deg,
+        #ff6b6b    0deg 72deg,
+        #4ecdc4   72deg 144deg,
+        #45b7d1  144deg 216deg,
+        #96ceb4  216deg 288deg,
+        #ffeaa7  288deg 360deg
+      );
+      transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    .wheel-segment {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      transform-origin: center center;
+    }
+
+    .wheel-text {
+      margin-top: 35px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #1a1a2e;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      line-height: 1.3;
+      min-width: 100px;
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #4361ee;
+      box-shadow: 0 0 0 8px rgba(255,255,255,0.3), inset 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 15;
+    }
+
+    .spin-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 30px;
+      width: 100%;
+    }
+
+    .spin-button {
+      background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+    }
+
+    .spin-button:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(255, 107, 107, 0.6);
+    }
+
+    .spin-button:disabled {
+      background: #999;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .spin-cost {
+      font-size: 1.1rem;
+      color: #ffeaa7;
+      opacity: 0.95;
+      margin-top: 15px;
+    }
+
+    /* Mobile adjustments for wheel */
+    @media (max-width: 768px) {
+      .wheel {
+        width: 300px;
+        height: 300px;
+        border-width: 10px;
+      }
+
+      .wheel-pointer {
+        top: -25px;
+        border-top-width: 35px;
+        border-left-width: 20px;
+        border-right-width: 20px;
+      }
+
+      .wheel-text {
+        margin-top: 25px;
+        font-size: 0.75rem;
+        padding: 6px 10px;
+        min-width: 80px;
+      }
+
+      .wheel-center {
+        width: 80px;
+        height: 80px;
+        font-size: 1.4rem;
+      }
+
+      .spin-wheel-section h2 {
+        font-size: 1.5rem;
+      }
+
+      .spin-button {
+        padding: 12px 30px;
+        font-size: 1rem;
+      }
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+    .shop-item {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+    }
+    .shop-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    .shop-item .icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: #4361ee;
+    }
+    .shop-item h3 {
+      font-size: 1.5rem;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .shop-item p {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 15px;
+      min-height: 60px;
+    }
+    .shop-item .price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #4361ee;
+      margin-bottom: 15px;
+    }
+    .shop-item button {
+      background: #4361ee;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      width: 100%;
+      font-weight: 500;
+    }
+    .shop-item button:hover {
+      background: #3a56d4;
+    }
+    .shop-item button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .shop-item .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #ff6b6b;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .shop-item .badge.popular {
+      background: #ffd93d;
+      color: #333;
+    }
+    .shop-item .badge.limited {
+      background: #6bcf7f;
+    }
+    footer {
+      background-color: #1a1a2e;
+      color: white;
+      padding: 20px 0;
+      text-align: center;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-content">
+      <a href="/" class="logo">Quiz Master</a>
+      <nav>
+        <a href="/categories.html">Categories</a>
+        <a href="/leaderboard.html">Leaderboard</a>
+        <a href="/shop.html" style="color: #4361ee;">Shop</a>
+        <a href="#" id="logout-btn" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="shop-header">
+    <h1>Shop</h1>
+    <p>Spend your coins on exclusive items and power-ups!</p>
+  </div>
+
+  <div class="engagement" id="engagement">
+    <div>
+      <span id="streakText">Streak: —</span>
+    </div>
+    <div>
+      <span id="coinsText">Coins: —</span>
+    </div>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="category-tabs">
+    <button class="category-tab active" data-category="all">All Items</button>
+    <button class="category-tab" data-category="powerups">Power-Ups</button>
+    <button class="category-tab" data-category="boosters">Boosters</button>
+    <button class="category-tab" data-category="cosmetics">Cosmetics</button>
+    <button class="category-tab" data-category="features">Features</button>
+    <button class="category-tab" data-category="special">Special</button>
+  </div>
+
+  <!-- Spin Wheel Section -->
+  <div class="spin-wheel-section">
+    <h2>🎰 Lucky Spin Wheel</h2>
+    <p>Test your luck and win exciting rewards!</p>
+    
+    <div class="spin-wheel-container">
+      <div class="wheel-wrapper">
+        <div class="wheel-pointer"></div>
+        
+        <div class="wheel" id="spinWheel">
+          <!-- Segment 1: 0deg -->
+          <div class="wheel-segment" style="transform: rotate(0deg);">
+            <div class="wheel-text">Small Reward<br>25 Coins</div>
+          </div>
+          
+          <!-- Segment 2: 72deg -->
+          <div class="wheel-segment" style="transform: rotate(72deg);">
+            <div class="wheel-text">Medium Reward<br>75 Coins</div>
+          </div>
+          
+          <!-- Segment 3: 144deg -->
+          <div class="wheel-segment" style="transform: rotate(144deg);">
+            <div class="wheel-text">Big Reward<br>150 Coins</div>
+          </div>
+          
+          <!-- Segment 4: 216deg -->
+          <div class="wheel-segment" style="transform: rotate(216deg);">
+            <div class="wheel-text">Jackpot<br>300 Coins</div>
+          </div>
+          
+          <!-- Segment 5: 288deg -->
+          <div class="wheel-segment" style="transform: rotate(288deg);">
+            <div class="wheel-text">Super Jackpot<br>500 Coins</div>
+          </div>
+          
+          <div class="wheel-center">SPIN</div>
+        </div>
+      </div>
+
+      <div class="spin-controls">
+        <button class="spin-button" id="spinButton">
+          <i class="fas fa-sync-alt"></i> Spin the Wheel
+        </button>
+        <div class="spin-cost">Cost: 50 Coins per Spin</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shop-grid" id="shopItems"></div>
+
+  <footer>
+    <div class="footer-text">&copy; 2025 Quiz Master. All rights reserved.</div>
+  </footer>
+
+  <script>
+    const email = localStorage.getItem('email') || '';
+    const shopItemsContainer = document.getElementById('shopItems');
+    let isSpinning = false;
+    let currentCategory = 'all';
+
+    // Comprehensive shop items - REORDERED with Streak Protector first, Extra Time second
+    const shopItems = [
+      // Power-Ups - REORDERED
+      {
+        id: 10,
+        name: "Streak Protector",
+        description: "Protect your streak for 3 days",
+        price: 120,
+        icon: "fas fa-shield-alt",
+        category: "powerups",
+        badge: "Popular"
+      },
+      {
+        id: 3,
+        name: "Extra Time",
+        description: "Add 30 seconds to your quiz timer",
+        price: 40,
+        icon: "fas fa-clock",
+        category: "powerups"
+      },
+      {
+        id: 1,
+        name: "50-50 Hint",
+        description: "Eliminate 2 wrong answers from a question",
+        price: 30,
+        icon: "fas fa-lightbulb",
+        category: "powerups",
+        badge: "Popular"
+      },
+      {
+        id: 2,
+        name: "Skip Question",
+        description: "Skip a difficult question without penalty",
+        price: 25,
+        icon: "fas fa-forward",
+        category: "powerups"
+      },
+      {
+        id: 4,
+        name: "Reveal Answer",
+        description: "Instantly reveal the correct answer",
+        price: 60,
+        icon: "fas fa-eye",
+        category: "powerups",
+        badge: "Hot"
+      },
+      {
+        id: 5,
+        name: "Second Chance",
+        description: "Get one retry on a wrong answer",
+        price: 50,
+        icon: "fas fa-redo",
+        category: "powerups"
+      },
+      {
+        id: 6,
+        name: "Freeze Timer",
+        description: "Pause the timer for 20 seconds",
+        price: 45,
+        icon: "fas fa-snowflake",
+        category: "powerups"
+      },
+
+      // Boosters
+      {
+        id: 7,
+        name: "2x Points Booster",
+        description: "Double your points for the next quiz",
+        price: 100,
+        icon: "fas fa-gem",
+        category: "boosters",
+        badge: "Popular"
+      },
+      {
+        id: 8,
+        name: "3x Points Booster",
+        description: "Triple your points for the next quiz",
+        price: 200,
+        icon: "fas fa-star",
+        category: "boosters",
+        badge: "Hot"
+      },
+      {
+        id: 9,
+        name: "Coin Multiplier",
+        description: "2x coins for 24 hours",
+        price: 150,
+        icon: "fas fa-coins",
+        category: "boosters"
+      },
+      {
+        id: 11,
+        name: "XP Booster",
+        description: "2x experience points for 24 hours",
+        price: 140,
+        icon: "fas fa-chart-line",
+        category: "boosters"
+      },
+      {
+        id: 12,
+        name: "Lucky Charm",
+        description: "Increase rare item drop chance for 1 week",
+        price: 180,
+        icon: "fas fa-clover",
+        category: "boosters"
+      },
+
+      // Cosmetics
+      {
+        id: 13,
+        name: "Avatar Frame - Gold",
+        description: "Golden border for your profile picture",
+        price: 250,
+        icon: "fas fa-trophy",
+        category: "cosmetics",
+        badge: "Limited"
+      },
+      {
+        id: 14,
+        name: "Avatar Frame - Diamond",
+        description: "Exclusive diamond border",
+        price: 500,
+        icon: "fas fa-gem",
+        category: "cosmetics",
+        badge: "Limited"
+      },
+      {
+        id: 15,
+        name: "Username Color",
+        description: "Customize your username color",
+        price: 200,
+        icon: "fas fa-palette",
+        category: "cosmetics"
+      },
+      {
+        id: 16,
+        name: "Badge Collection",
+        description: "Unlock exclusive achievement badges",
+        price: 300,
+        icon: "fas fa-award",
+        category: "cosmetics"
+      },
+      {
+        id: 17,
+        name: "Animated Profile",
+        description: "Add animated effects to your profile",
+        price: 400,
+        icon: "fas fa-sparkles",
+        category: "cosmetics",
+        badge: "Hot"
+      },
+      {
+        id: 18,
+        name: "Custom Theme",
+        description: "Unlock custom color themes for the app",
+        price: 350,
+        icon: "fas fa-paint-brush",
+        category: "cosmetics"
+      },
+
+      // Features
+      {
+        id: 19,
+        name: "Quiz History",
+        description: "Access detailed statistics of all past quizzes",
+        price: 80,
+        icon: "fas fa-history",
+        category: "features"
+      },
+      {
+        id: 20,
+        name: "Custom Quiz Creator",
+        description: "Create and share your own quizzes",
+        price: 300,
+        icon: "fas fa-plus-circle",
+        category: "features",
+        badge: "Popular"
+      },
+      {
+        id: 21,
+        name: "Advanced Analytics",
+        description: "Detailed performance insights and trends",
+        price: 200,
+        icon: "fas fa-chart-bar",
+        category: "features"
+      },
+      {
+        id: 22,
+        name: "Private Challenges",
+        description: "Challenge friends to private quizzes",
+        price: 150,
+        icon: "fas fa-user-friends",
+        category: "features"
+      },
+      {
+        id: 23,
+        name: "Study Mode",
+        description: "Review questions with detailed explanations",
+        price: 100,
+        icon: "fas fa-book-open",
+        category: "features"
+      },
+      {
+        id: 24,
+        name: "Offline Mode",
+        description: "Download quizzes for offline play",
+        price: 250,
+        icon: "fas fa-wifi",
+        category: "features"
+      },
+
+      // Special Items
+      {
+        id: 25,
+        name: "VIP Access (7 Days)",
+        description: "Unlock all premium features for 7 days",
+        price: 500,
+        icon: "fas fa-crown",
+        category: "special",
+        badge: "Hot"
+      },
+      {
+        id: 26,
+        name: "VIP Access (30 Days)",
+        description: "Unlock all premium features for 30 days",
+        price: 1500,
+        icon: "fas fa-crown",
+        category: "special",
+        badge: "Popular"
+      },
+      {
+        id: 27,
+        name: "Mystery Box",
+        description: "Random rewards worth 100-500 coins",
+        price: 100,
+        icon: "fas fa-gift",
+        category: "special",
+        badge: "Hot"
+      },
+      {
+        id: 28,
+        name: "Legendary Mystery Box",
+        description: "Rare rewards worth 500-2000 coins",
+        price: 400,
+        icon: "fas fa-treasure-chest",
+        category: "special",
+        badge: "Limited"
+      },
+      {
+        id: 29,
+        name: "Reset Cooldowns",
+        description: "Instantly reset all power-up cooldowns",
+        price: 150,
+        icon: "fas fa-bolt",
+        category: "special"
+      },
+      {
+        id: 30,
+        name: "Mega Bundle",
+        description: "5 power-ups + 3 boosters + 1000 bonus coins",
+        price: 800,
+        icon: "fas fa-box-open",
+        category: "special",
+        badge: "Popular"
+      }
+    ];
+
+    // Render shop items
+    function renderShopItems(category = 'all') {
+      const filtered = category === 'all' 
+        ? shopItems 
+        : shopItems.filter(item => item.category === category);
+
+      shopItemsContainer.innerHTML = filtered.map(item => `
+        <div class="shop-item" data-category="${item.category}">
+          ${item.badge ? `<div class="badge ${item.badge.toLowerCase()}">${item.badge}</div>` : ''}
+          <div class="icon">
+            <i class="${item.icon}"></i>
+          </div>
+          <h3>${item.name}</h3>
+          <p>${item.description}</p>
+          <div class="price">${item.price} Coins</div>
+          <button onclick="purchaseItem(${item.id})">Purchase</button>
+        </div>
+      `).join('');
+    }
+
+    // Category tab functionality
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        currentCategory = this.dataset.category;
+        renderShopItems(currentCategory);
+      });
+    });
+
+    // Spin wheel functionality
+    document.getElementById('spinButton').addEventListener('click', spinWheel);
+
+    async function spinWheel() {
+      if (isSpinning) return;
+      
+      if (!email) {
+        alert('Please log in to spin the wheel.');
+        return;
+      }
+
+      const spinButton = document.getElementById('spinButton');
+      const wheel = document.getElementById('spinWheel');
+
+      // Check if user has enough coins first
+      try {
+        const balanceResponse = await fetch(`/api/engagement/summary?email=${encodeURIComponent(email)}`);
+        const balanceData = await balanceResponse.json();
+        const currentBalance = balanceData.coins?.balance ?? 0;
+
+        if (currentBalance < 50) {
+          alert('Not enough coins! You need 50 coins to spin the wheel.');
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking balance:', error);
+        alert('Unable to check your coin balance. Please try again.');
+        return;
+      }
+
+      try {
+        // Call the spin wheel API
+        const response = await fetch('/api/shop/spin-wheel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          alert(data.error || 'Unable to spin the wheel. Please try again.');
+          return;
+        }
+
+        isSpinning = true;
+        spinButton.disabled = true;
+        spinButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Spinning...';
+
+        // Random final segment + multiple full spins
+        const segment = Math.floor(Math.random() * 5);
+        const extraSpins = 5 + Math.floor(Math.random() * 3);
+        const degreesPerSegment = 360 / 5;
+        const finalAngle = (extraSpins * 360) + (segment * degreesPerSegment) + (degreesPerSegment / 2);
+
+        wheel.style.transform = `rotate(${finalAngle}deg)`;
+
+        setTimeout(() => {
+          const prizes = [
+            { name: "Small Reward", coins: 25 },
+            { name: "Medium Reward", coins: 75 },
+            { name: "Big Reward", coins: 150 },
+            { name: "Jackpot", coins: 300 },
+            { name: "Super Jackpot", coins: 500 }
+          ];
+
+          const wonPrize = prizes[segment];
+          alert(`🎉 Congratulations!\n\nYou landed on: ${wonPrize.name}\nYou won ${wonPrize.coins} coins!\n\nReward added to your balance!`);
+          
+          // Update coins display
+          updateCoinsDisplay();
+          
+          isSpinning = false;
+          spinButton.disabled = false;
+          spinButton.innerHTML = '<i class="fas fa-sync-alt"></i> Spin the Wheel';
+          
+          // Reset wheel visually after spin
+          setTimeout(() => {
+            wheel.style.transition = 'none';
+            wheel.style.transform = 'rotate(0deg)';
+            void wheel.offsetWidth;
+            wheel.style.transition = 'transform 4s cubic-bezier(0.25, 0.1, 0.25, 1)';
+          }, 100);
+        }, 4200);
+
+      } catch (error) {
+        console.error('Spin error:', error);
+        alert('Something went wrong. Please try again.');
+        isSpinning = false;
+        spinButton.disabled = false;
+        spinButton.innerHTML = '<i class="fas fa-sync-alt"></i> Spin the Wheel';
+      }
+    }
+
+    // Update coins display
+    function updateCoinsDisplay() {
+      fetch(`/api/engagement/summary?email=${encodeURIComponent(email)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data) {
+            const balance = data.coins?.balance ?? 0;
+            document.getElementById('coinsText').textContent = `Coins: ${balance}`;
+          }
+        })
+        .catch(() => {
+          console.log('Failed to update coins display');
+        });
+    }
+
+    // Handle item purchase
+    async function purchaseItem(itemId) {
+      if (!email) {
+        alert('Please log in to make a purchase.');
+        return;
+      }
+
+      const item = shopItems.find(i => i.id === itemId);
+      if (!item) return;
+
+      // Check if user has enough coins
+      try {
+        const balanceResponse = await fetch(`/api/engagement/summary?email=${encodeURIComponent(email)}`);
+        const balanceData = await balanceResponse.json();
+        const currentBalance = balanceData.coins?.balance ?? 0;
+
+        if (currentBalance < item.price) {
+          alert(`Not enough coins! You need ${item.price} coins but only have ${currentBalance} coins.`);
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking balance:', error);
+      }
+
+      if (confirm(`Purchase ${item.name} for ${item.price} coins?`)) {
+        try {
+          const response = await fetch('/api/shop/purchase', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, itemId, itemName: item.name, price: item.price })
+          });
+
+          const data = await response.json();
+          
+          if (data.success) {
+            alert(`✅ Purchase Successful!\n\n${item.name} has been added to your inventory.\n\nCoins deducted: ${item.price}\nRemaining balance will be updated.`);
+            updateCoinsDisplay();
+          } else {
+            alert(data.error || 'Failed to purchase item. Please try again.');
+          }
+        } catch (error) {
+          console.error('Purchase error:', error);
+          alert('Failed to process purchase. Please try again.');
+        }
+      }
+    }
+
+    // Fetch and render engagement summary
+    (function() {
+      const email = localStorage.getItem('email') || '';
+      const streakEl = document.getElementById('streakText');
+      const coinsEl = document.getElementById('coinsText');
+
+      if (!email) {
+        streakEl.textContent = 'Streak: —';
+        coinsEl.textContent = 'Coins: —';
+        return;
+      }
+
+      fetch(`/api/engagement/summary?email=${encodeURIComponent(email)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data) return;
+          const current = data.streak?.current ?? 0;
+          const balance = data.coins?.balance ?? 0;
+          streakEl.textContent = `Streak: ${current} day${current === 1 ? '' : 's'}`;
+          coinsEl.textContent = `Coins: ${balance}`;
+        })
+        .catch(() => {
+          console.log('Unable to load engagement data');
+        });
+    })();
+
+    // Logout functionality
+    window.addEventListener("DOMContentLoaded", function () {
+      const logoutBtn = document.getElementById("logout-btn");
+      const email = localStorage.getItem("email");
+
+      if (email) {
+        logoutBtn.style.display = "inline-block";
+      }
+
+      logoutBtn.addEventListener("click", function () {
+        localStorage.clear();
+        alert("You have been logged out.");
+        window.location.href = "/login.html";
+      });
+
+      // Initial render
+      renderShopItems();
+    });
+  </script>
+</body>
+</html>

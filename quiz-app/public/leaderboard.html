@@ -1,0 +1,429 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard - Quiz Master</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+      background: #f9f9f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container { max-width:1200px; margin:0 auto; padding:0 20px; width:100%; }
+    .navbar {
+      background:#fff;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+      position:fixed;
+      width:100%;
+      top:0;
+      z-index:1000;
+      padding:15px 0;
+    }
+    .nav-content {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      max-width:1200px;
+      margin:0 auto;
+      padding:0 20px;
+    }
+    .logo {
+      font-size:1.6rem;
+      font-weight:700;
+      color:#4361ee;
+      text-decoration:none;
+    }
+    nav { display:flex; gap:25px; }
+    nav a {
+      text-decoration:none;
+      color:#333;
+      font-weight:500;
+      transition:color 0.3s;
+    }
+    nav a:hover { color:#4361ee; }
+
+    .main-content { margin-top:100px; padding:40px 0; }
+    .leaderboard-header { text-align:center; margin-bottom:40px; }
+    .leaderboard-header h1 { font-size:2.5rem; color:#1a1a2e; margin-bottom:10px; }
+
+    .filters {
+      background:#fff;
+      border-radius:10px;
+      padding:20px;
+      margin-bottom:30px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    }
+    .filter-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:15px;
+      align-items:flex-end;
+    }
+    .filter-group {
+      flex:1;
+      min-width:200px;
+    }
+    .filter-group label {
+      display:block;
+      margin-bottom:6px;
+      font-weight:500;
+      font-size:0.9rem;
+    }
+    .filter-group select {
+      width:100%;
+      padding:10px;
+      border:1px solid #ddd;
+      border-radius:6px;
+      font-family:inherit;
+    }
+
+    .leaderboard-container {
+      background:#fff;
+      border-radius:15px;
+      overflow:hidden;
+      box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    }
+    .leaderboard-table {
+      width:100%;
+      border-collapse:collapse;
+    }
+    .leaderboard-table th,
+    .leaderboard-table td {
+      padding:16px 20px;
+      text-align:left;
+      border-bottom:1px solid #eee;
+    }
+    .leaderboard-table th {
+      background:#f8f9fa;
+      font-weight:600;
+      color:#333;
+    }
+
+    .rank-badge {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      font-weight:bold;
+      color:white;
+      background:#6c757d;
+      font-size:1.1rem;
+    }
+    .rank-1 { background:#ffd700; color:#333; }
+    .rank-2 { background:#c0c0c0; color:#333; }
+    .rank-3 { background:#cd7f32; color:white; }
+
+    .quiz-type-badge {
+      padding:6px 14px;
+      border-radius:12px;
+      font-size:0.85rem;
+      font-weight:600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-ai {
+      background:#4361ee;
+      color:white;
+    }
+    .badge-standard {
+      background:#6c757d;
+      color:white;
+    }
+
+    .loading, .error, .empty {
+      text-align:center;
+      padding:80px 20px;
+      color:#666;
+      font-size:1.2rem;
+    }
+    .loading i { font-size:3.5rem; color:#4361ee; margin-bottom:20px; animation:spin 2s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .pagination {
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin:30px 0;
+      flex-wrap:wrap;
+    }
+    .pagination button {
+      padding:10px 18px;
+      border:1px solid #ddd;
+      background:#fff;
+      border-radius:6px;
+      cursor:pointer;
+      transition:all 0.2s;
+    }
+    .pagination button:hover:not(:disabled) {
+      background:#4361ee;
+      color:white;
+      border-color:#4361ee;
+    }
+    .pagination button:disabled { opacity:0.5; cursor:not-allowed; }
+
+    footer {
+      background:#1a1a2e;
+      color:white;
+      padding:30px 0;
+      margin-top:auto;
+      text-align:center;
+    }
+
+    @media (max-width:768px) {
+      .nav-content { flex-direction:column; gap:20px; }
+      nav { flex-wrap:wrap; justify-content:center; gap:15px; }
+      .filter-row { flex-direction:column; align-items:stretch; }
+      .leaderboard-table th:nth-child(5),
+      .leaderboard-table td:nth-child(5) { display:none; } /* hide Date on mobile */
+      .leaderboard-table th:nth-child(4),
+      .leaderboard-table td:nth-child(4) { display:none; } /* optional: hide score on very small screens */
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-content">
+      <a href="/" class="logo">
+        <i class="fas fa-brain"></i> Quiz Master
+      </a>
+      <nav>
+        <a href="/"><i class="fas fa-home"></i> Home</a>
+        <a href="/categories.html"><i class="fas fa-list"></i> Categories</a>
+        <a href="/leaderboard.html" style="color:#4361ee;"><i class="fas fa-trophy"></i> Leaderboard</a>
+        <a href="#" id="logout-btn" style="display:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="leaderboard-header">
+        <h1>🏆 Leaderboard</h1>
+        <p>Compete with others and track your progress across all categories!</p>
+      </div>
+
+      <div class="filters">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter">
+              <option value="all">All Categories</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="quizTypeFilter">Quiz Type</label>
+            <select id="quizTypeFilter">
+              <option value="all">All Types</option>
+              <option value="standard">Standard</option>
+              <option value="ai-powered">AI-Powered</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="timeFilter">Time Period</label>
+            <select id="timeFilter">
+              <option value="">All Time</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="90">Last 90 Days</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="leaderboard-container">
+        <div id="loading" class="loading">
+          <i class="fas fa-spinner"></i>
+          <p>Loading leaderboard...</p>
+        </div>
+        <div id="error" class="error" style="display:none;"></div>
+        <table class="leaderboard-table" id="table" style="display:none;">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>User</th>
+              <th>Category</th>
+              <th>Score</th>
+              <th>Type</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+        <div id="empty" class="empty" style="display:none;">
+          <i class="fas fa-trophy" style="font-size:3.5rem;color:#ccc;margin-bottom:20px;"></i>
+          <p>No results found for the selected filters.</p>
+        </div>
+      </div>
+
+      <div class="pagination" id="pagination" style="display:none;"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-text">© 2025 Quiz Master. All rights reserved.</div>
+  </footer>
+
+  <script>
+    let currentPage = 1;
+    const perPage = 10;
+
+    // Load categories from backend
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/categories');
+        if (!res.ok) throw new Error('Failed to load categories');
+        const cats = await res.json();
+
+        const select = document.getElementById('categoryFilter');
+        cats.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c.charAt(0).toUpperCase() + c.slice(1);
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        console.error('Failed to load categories:', e);
+      }
+    }
+
+    // Load leaderboard with filters
+    async function loadLeaderboard() {
+      const loading = document.getElementById('loading');
+      const errorDiv = document.getElementById('error');
+      const table = document.getElementById('table');
+      const empty = document.getElementById('empty');
+      const pagination = document.getElementById('pagination');
+
+      loading.style.display = 'block';
+      errorDiv.style.display = 'none';
+      table.style.display = 'none';
+      empty.style.display = 'none';
+      pagination.style.display = 'none';
+
+      try {
+        const params = new URLSearchParams({
+          page: currentPage,
+          limit: perPage,
+          category: document.getElementById('categoryFilter').value,
+          quizType: document.getElementById('quizTypeFilter').value,
+          days: document.getElementById('timeFilter').value || ''
+        });
+
+        const res = await fetch(`/api/leaderboard?${params}`);
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || 'Failed to fetch leaderboard');
+        }
+
+        const data = await res.json();
+
+        if (!data.results?.length) {
+          empty.style.display = 'block';
+        } else {
+          displayLeaderboard(data.results);
+          table.style.display = 'table';
+          updatePagination(data.page, data.totalPages, data.total);
+          pagination.style.display = 'flex';
+        }
+      } catch (err) {
+        console.error('Leaderboard fetch error:', err);
+        errorDiv.innerHTML = `
+          <i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ef4444;margin-bottom:15px;"></i>
+          <p>Failed to load leaderboard: ${err.message}</p>
+          <button onclick="loadLeaderboard()" style="margin-top:15px;padding:10px 24px;background:#4361ee;color:white;border:none;border-radius:6px;cursor:pointer;">
+            Try Again
+          </button>
+        `;
+        errorDiv.style.display = 'block';
+      } finally {
+        loading.style.display = 'none';
+      }
+    }
+
+    function displayLeaderboard(results) {
+      const tbody = document.getElementById('leaderboard-body');
+      tbody.innerHTML = results.map((r, i) => {
+        const rank = (currentPage - 1) * perPage + i + 1;
+        const date = new Date(r.submittedAt).toLocaleDateString('en-IN', {
+          day: 'numeric', month: 'short', year: 'numeric'
+        });
+        const rankClass = rank <= 3 ? `rank-${rank}` : '';
+
+        // ──────────────────────────────────────────────────────────────
+        // Improved quiz type detection – more robust
+        // ──────────────────────────────────────────────────────────────
+        const quizTypeRaw = (r.quizType || 'standard').toLowerCase().trim();
+        const isAi = quizTypeRaw === 'ai-powered' || quizTypeRaw === 'ai' || quizTypeRaw.includes('ai');
+
+        const typeLabel = isAi ? 'AI-Powered' : 'Standard';
+        const badgeClass = isAi ? 'badge-ai' : 'badge-standard';
+
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+            <td>${escapeHtml(r.username || 'Anonymous')}</td>
+            <td>${escapeHtml(r.category || 'General')}</td>
+            <td><strong>${r.score}/${r.total}</strong></td>
+            <td>
+              <span class="quiz-type-badge ${badgeClass}">
+                ${typeLabel}
+              </span>
+            </td>
+            <td>${date}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updatePagination(page, totalPages, total) {
+      const pag = document.getElementById('pagination');
+      pag.innerHTML = `
+        <button ${page <= 1 ? 'disabled' : ''} onclick="currentPage = ${page-1}; loadLeaderboard();">Previous</button>
+        <span>Page ${page} of ${totalPages} (${total} total)</span>
+        <button ${page >= totalPages ? 'disabled' : ''} onclick="currentPage = ${page+1}; loadLeaderboard();">Next</button>
+      `;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCategories();
+      loadLeaderboard();
+
+      // Re-load on filter change
+      ['categoryFilter', 'quizTypeFilter', 'timeFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          currentPage = 1;
+          loadLeaderboard();
+        });
+      });
+
+      // Logout
+      const logoutBtn = document.getElementById('logout-btn');
+      if (localStorage.getItem('email')) {
+        logoutBtn.style.display = 'inline-block';
+      }
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.clear();
+        alert('Logged out successfully.');
+        location.href = '/login.html';
+      });
+    });
+  </script>
+</body>
+</html>
