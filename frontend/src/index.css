@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply font-sans antialiased text-gray-800 bg-gray-50;
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-5 py-2.5 rounded-xl font-medium text-white shadow-card transition-all duration-200 active:scale-[0.98];
+    background-image: linear-gradient(90deg, #4361ee 0%, #3a0ca3 100%);
+  }
+  .btn-primary:hover {
+    filter: brightness(0.98);
+  }
+  .btn-secondary {
+    @apply px-5 py-2.5 rounded-xl font-medium bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all duration-200 active:scale-[0.98];
+  }
+  .btn-pill {
+    @apply px-5 py-2.5 rounded-full font-semibold;
+  }
+  .btn-gradient {
+    @apply btn-pill text-white shadow-card transition-all duration-200 active:scale-[0.98];
+    background-image: linear-gradient(90deg, #4361ee 0%, #3a0ca3 100%);
+  }
+  .btn-gradient:hover {
+    filter: brightness(0.98);
+  }
+  .card {
+    @apply bg-white rounded-2xl shadow-card border border-gray-100 overflow-hidden transition-shadow hover:shadow-card-hover;
+  }
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 outline-none transition-all;
+    border-color: #e5e7eb;
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, #4361ee 0%, #3a0ca3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .icon-gradient::before {
+    background: linear-gradient(90deg, #4361ee 0%, #3a0ca3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
