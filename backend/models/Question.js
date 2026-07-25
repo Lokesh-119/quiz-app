@@ -26,6 +26,20 @@ const questionSchema = new mongoose.Schema({
     enum: ['Beginner', 'Intermediate', 'Advanced'],
     required: true,
   },
+  isAiGenerated: {
+    type: Boolean,
+    default: false,
+  },
+  generatedFor: {
+    type: String,
+  },
+  questionHash: {
+    type: String,
+    index: true,
+  },
+  explanation: {
+    type: String,
+  },
 });
 
 export default mongoose.model('Question', questionSchema);

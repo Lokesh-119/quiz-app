@@ -11,6 +11,12 @@ export const getQuestions = async (category, difficulty, limit = 10) => {
   return data;
 };
 
+export const getAIQuestions = async (category, difficulty, email) => {
+  const params = email ? { email } : {};
+  const { data } = await api.get(`/quiz/questions/ai/${category}/${difficulty}`, { params });
+  return data;
+};
+
 export const submitQuiz = async (answers) => {
   const { data } = await api.post('/quiz/submit', { answers });
   return data;
